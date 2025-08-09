@@ -21,6 +21,8 @@ class PorygonCdkStack(Stack):
         controller_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp_range(10250, 10259), "kubelet, controller-manager, scheduler, Source: Worker Nodes")
         controller_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.udp(8285), "Flannel networking, Source: Worker Nodes")
         controller_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.udp(8472), "Flannel VXLAN, Source: Worker Nodes")
+        controller_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(3000), "Allow for Grafana")
+        controller_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(3100), "Allow for Loki")
         
         worker_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(22), "Allow SSH")
         worker_security_group.add_ingress_rule(ec2.Peer.any_ipv4(), ec2.Port.tcp(6443), "Allows API Server")
@@ -42,6 +44,10 @@ class PorygonCdkStack(Stack):
             controller_script = file.read()
         controller_user_script = ec2.UserData.for_linux()
         controller_user_script.add_commands(controller_script)
+        
+        with open('./assets/docker-setup.sh') as file:
+            docker_setup_script = file.read()
+        controller_user_script.add_commands(docker_setup_script)
         
         with open('./assets/kubernetes/worker-node.sh', 'r') as file:
             worker_script = file.read()

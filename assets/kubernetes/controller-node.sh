@@ -42,8 +42,14 @@ sudo kubeadm init --pod-network-cidr=192.168.0.0/16
 mkdir -p /home/ec2-user/.kube
 sudo cp -i /etc/kubernetes/admin.conf /home/ec2-user/.kube/config
 sudo chown ec2-user:ec2-user /home/ec2-user/.kube/config
+
+## setup kubectl for user who is running script (incase of user-script root)
+mkdir -p "$HOME/.kube"
+sudo cp -i /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+
 # install cni
 kubectl apply -f https://docs.projectcalico.org/manifests/calico.yaml
 
 # sudo kubeadm token create --print-join-command
-# sudo kubeadm join 172.31.12.231:6443 --token isq7rf.0qt1m6kf21k1ryw3 --discovery-token-ca-cert-hash sha256:bf90972514a85017c8ebc5a5461ed3ac42687580a80948793902755740618a
+
